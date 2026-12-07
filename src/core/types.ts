@@ -1,8 +1,19 @@
 export type InputValue = string | number
 export type Field = { key: string; label: string; type: 'number' | 'text' | 'select'; unit?: string; min?: number; max?: number; step?: number; options?: string[] }
-export type Item = { id: string; name: string; group: string; values: Record<string, InputValue>; note: string }
-export type Scenario = { name: string; description: string; values: Record<string, InputValue> }
-export type Tone = 'good' | 'warn' | 'neutral'
+export type ItemSource = 'seed' | 'supplement' | 'manual'
+export type Item = {
+  id: string
+  name: string
+  group: string
+  values: Record<string, InputValue>
+  note: string
+  source?: ItemSource
+  receiptId?: string
+  sampledAt?: string
+  direction?: Direction
+  pageIds?: number[]
+}
+export type Scenario = { name: string; description: string; values: Record<string, InputValue> }export type Tone = 'good' | 'warn' | 'neutral'
 export type Finding = { id: string; title: string; detail: string; value: string; tone: Tone }
 export type Metric = { label: string; value: string; detail: string }
 export type Mark = { label: string; value: number; limit?: number; group?: string }
@@ -14,6 +25,40 @@ export type Result = { headline: string; summary: string; metrics: Metric[]; fin
 export type Parameters = Record<string, InputValue>
 
 export type Role = 'operator' | 'reviewer' | 'reader'
+export type Direction = '长边' | '短边'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+export type IntakeFlip = { group: string; from: Direction; to: Direction; pages: number[] }
+export type IntakeRecord = {
+  id: string
+  at: string
+  receiptIds: string[]
+  skippedReceipts: string[]
+  accepted: number
+  skipped: number
+  identical: number
+  identicalIds: string[]
+  changedIds: string[]
+  validPairs: number
+  previousValidPairs: number
+  addedValidPairs: number
+  flips: IntakeFlip[]
+}
+export type CutSlipBasis = {
+  itemId: string
+  name: string
+  values: Record<string, InputValue>
+  sampledAt?: string
+  receiptId?: string
+  source?: ItemSource
+}
+export type CutSlip = {
+  id: string
+  batch: string
+  pages: number[]
+  direction: Direction
+  at: string
+  note: string
+  basis: CutSlipBasis[]
+}
+export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role; intakes: IntakeRecord[]; slips: CutSlip[] }
